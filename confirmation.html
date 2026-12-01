@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="css/style.css">
+    <script type="module" src="js/confirmation.js"></script>
+    <script type="module" src="js/navigation.js"></script>
+    <title>Order confirmation – ELLUNE</title>
+</head>
+
+<body>
+    <a href="#main" class="skip-link">Skip to content</a>
+
+    <header>
+        <nav class="navbar" aria-label="Primary">
+            <div class="nav-left">
+                <button type="button" class="menu-btn" id="open-menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="menu-modal">
+                    <img src="assets/icons/menu.svg" alt="" width="24" height="24">
+                </button>
+            </div>
+
+            <a href="index.html" class="logo" data-nav-page="index.html">ELLUNE</a>
+
+            <nav class="desktop-nav" id="desktop-nav" aria-label="Categories"></nav>
+
+            <div class="nav-right">
+                <button type="button" id="search-toggle-btn" class="icon-btn" aria-label="Search" aria-expanded="false" aria-controls="header-search">
+                    <img src="assets/icons/search.svg" alt="" width="20" height="20">
+                </button>
+                <a href="favorites.html" aria-label="Favorites" data-nav-page="favorites.html">
+                    <img src="assets/icons/heart.svg" alt="" width="20" height="20">
+                </a>
+                <a href="cart.html" class="cart-link" aria-label="Cart" data-nav-page="cart.html">
+                    <img src="assets/icons/shopping-bag.svg" alt="" width="20" height="20">
+                    <span id="cart-badge" class="cart-badge" hidden>0</span>
+                </a>
+            </div>
+        </nav>
+
+        <div id="header-search" class="header-search" hidden>
+            <form action="products.html" method="get" role="search" class="header-search-form">
+                <label for="header-search-input" class="visually-hidden">Search products</label>
+                <input type="search" id="header-search-input" name="q" placeholder="Search products..." required>
+                <button type="submit" class="header-search-submit">Search</button>
+            </form>
+        </div>
+
+        <dialog class="menu-modal" id="menu-modal" aria-label="Menu">
+            <button type="button" class="close-menu-btn" id="close-menu-btn" aria-label="Close menu">
+                <img src="assets/icons/close.svg" alt="" width="24" height="24">
+            </button>
+            <h2>Menu</h2>
+            <ul class="menu-list" id="menu-list"></ul>
+        </dialog>
+    </header>
+
+    <main id="main" class="confirmation-page container">
+        <div id="confirmation-missing" class="confirmation-missing" hidden>
+            <h1>Order not found</h1>
+            <p class="status-message">We could not find that order on this device.</p>
+            <a href="products.html" class="checkout-continue-btn confirmation-cta">Continue shopping</a>
+        </div>
+
+        <div id="confirmation-content" hidden>
+            <p class="confirmation-eyebrow">Thank you</p>
+            <h1 id="confirmation-heading" tabindex="-1">Your order is confirmed</h1>
+            <p class="confirmation-intro">
+                Order <strong id="confirmation-order-id"></strong>
+                · <span id="confirmation-date"></span>
+            </p>
+
+            <section class="confirmation-section" aria-labelledby="confirmation-items-heading">
+                <h2 id="confirmation-items-heading">Items</h2>
+                <ul id="confirmation-items" class="summary-items"></ul>
+            </section>
+
+            <div class="confirmation-details-grid">
+                <section class="confirmation-section" aria-labelledby="confirmation-delivery-heading">
+                    <h2 id="confirmation-delivery-heading">Delivery</h2>
+                    <p id="confirmation-shipping-method"></p>
+                    <address id="confirmation-address" class="confirmation-address"></address>
+                    <p id="confirmation-contact"></p>
+                </section>
+
+                <section class="confirmation-section" aria-labelledby="confirmation-totals-heading">
+                    <h2 id="confirmation-totals-heading">Payment summary</h2>
+                    <dl class="summary-totals">
+                        <div>
+                            <dt>Subtotal</dt>
+                            <dd id="confirmation-subtotal"></dd>
+                        </div>
+                        <div>
+                            <dt>Discount</dt>
+                            <dd id="confirmation-discount"></dd>
+                        </div>
+                        <div>
+                            <dt>Shipping</dt>
+                            <dd id="confirmation-shipping"></dd>
+                        </div>
+                        <div class="summary-total-row">
+                            <dt>Total</dt>
+                            <dd id="confirmation-total"></dd>
+                        </div>
+                    </dl>
+                    <p class="demo-payment-banner">Paid with demo payment – no real charge was made.</p>
+                </section>
+            </div>
+
+            <a href="products.html" class="checkout-continue-btn confirmation-cta">Continue shopping</a>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 ELLUNE</p>
+    </footer>
+</body>
+
+</html>

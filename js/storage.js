@@ -10,6 +10,10 @@ const FAVORITES_KEY = "favorites";
 const PRODUCT_CACHE_KEY = "productCache";
 const LOCAL_PRODUCTS_KEY = "localProducts";
 const DELETED_IDS_KEY = "deletedProductIds";
+const ORDERS_KEY = "orders";
+// INFO: checkout-utkast ligger i sessionStorage (försvinner när fliken stängs).
+// Kortnummer/CVC sparas aldrig – varken här eller i localStorage.
+const CHECKOUT_DRAFT_KEY = "checkoutDraft";
 
 // ---- Cart ----
 
@@ -195,4 +199,46 @@ export function resolveProductFromStorage(id) {
   }
 
   return getLocalProduct(numericId);
+}
+
+// ---- Checkout draft (sessionStorage) ----
+
+export function getCheckoutDraft() {
+  const text = sessionStorage.getItem(CHECKOUT_DRAFT_KEY);
+  if (!text) return null;
+  return JSON.parse(text);
+}
+
+export function saveCheckoutDraft(draft) {
+  sessionStorage.setItem(CHECKOUT_DRAFT_KEY, JSON.stringify(draft));
+}
+
+export function clearCheckoutDraft() {
+  sessionStorage.removeItem(CHECKOUT_DRAFT_KEY);
+}
+
+// ---- Orders (localStorage snapshots) ----
+
+export function getOrders() {
+  return JSON.parse(localStorage.getItem(ORDERS_KEY)) ?? [];
+}
+
+export function getOrderById(id) {
+  return getOrders().find((order) => order.id === id) ?? null;
+}
+
+// INFO: skapar unikt ordernummer, t.ex. ELL-20261126-A3F9
+export function createOrderId() {
+  const date = new Date();
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  const random = Math.random().toString(36).slice(2, 6).toUpperCase();
+  return `ELL-${y}${m}${d}-${random}`;
+}
+
+export function saveOrder(order) {
+  const orders = getOrders();
+  orders.unshift(order);
+  localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
 }

@@ -10,8 +10,20 @@ Vanilla HTML, CSS and JavaScript store for beauty and style products. Product da
 - Product catalog with API search, category filter, price sort, Load more and Create
 - Product detail page with Update / Delete (CRUD continues there)
 - Favorites and cart stored in `localStorage`
-- Simulated checkout with toast / confirmation (`setTimeout`)
+- Guest checkout in three steps (details → delivery → payment) with order summary
+- Demo card payment (no real charges; card data is never stored)
+- Order confirmation with a saved product snapshot
 - Responsive layout and keyboard-friendly navigation
+
+## Checkout
+
+- Open **Checkout** from the cart (empty cart cannot continue)
+- Progress: Details → Delivery → Payment
+- Discount codes: `ELLUNE10` (10% off), `WELCOME50` (50 kr off)
+- Free standard shipping when subtotal is at least 500 kr
+- Form draft is kept in `sessionStorage` while the tab is open
+- Completed orders are saved in `localStorage` as snapshots (for a future order-history UI)
+- Demo payment can succeed or fail on purpose; a failed payment keeps cart and form data
 
 ## How catalog pagination works
 
@@ -24,17 +36,27 @@ Vanilla HTML, CSS and JavaScript store for beauty and style products. Product da
 
 Locally created products are shown first. Edited products show their new price on the card, but their position in the list still follows the API sort order (DummyJSON sorts on its own data). Local fallback search sorts everything in the browser.
 
-## LocalStorage keys
+## Storage keys
 
-| Key | Purpose |
-| --- | --- |
-| `cart` | Cart items and quantities |
-| `favorites` | Favorite product ids |
-| `productCache` | Products seen from the API (fallback search) |
-| `localProducts` | Created or edited products (`isLocalCreated: true` for new ones) |
-| `deletedProductIds` | Ids removed by the user so they do not reappear from the API |
+| Key | Where | Purpose |
+| --- | --- | --- |
+| `cart` | localStorage | Cart items and quantities |
+| `favorites` | localStorage | Favorite product ids |
+| `productCache` | localStorage | Products seen from the API (fallback search) |
+| `localProducts` | localStorage | Created or edited products (`isLocalCreated: true` for new ones) |
+| `deletedProductIds` | localStorage | Ids removed by the user so they do not reappear from the API |
+| `orders` | localStorage | Completed orders (snapshots with name, qty, price at purchase) |
+| `checkoutDraft` | sessionStorage | In-progress checkout form (never includes card/CVC) |
 
 Locally created products get a unique id from `Date.now()` because DummyJSON always returns id `195` for create.
+
+## Run locally
+
+```bash
+npx serve .
+```
+
+Open the URL shown in the terminal (ES modules need `http://`, not `file://`).
 
 ## Image credits
 
