@@ -87,8 +87,11 @@ export function validateAddress(data) {
     errors.country = "Enter your country.";
   }
 
+  const allowedShipping = ["standard", "express", "pickup"];
   if (!isRequired(data.shippingMethodId)) {
     errors.shippingMethodId = "Choose a delivery option.";
+  } else if (!allowedShipping.includes(data.shippingMethodId)) {
+    errors.shippingMethodId = "Choose a valid delivery option.";
   }
 
   return {

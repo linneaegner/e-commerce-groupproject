@@ -8,6 +8,7 @@ import { getProductById } from "./productData.js";
 import {
   getCart,
   clearCart,
+  removeFromCart,
   getCheckoutDraft,
   saveCheckoutDraft,
   clearCheckoutDraft,
@@ -28,6 +29,7 @@ const SHIPPING_METHODS = {
   express: { id: "express", label: "Express", basePrice: 99 },
   pickup: { id: "pickup", label: "Pickup point", basePrice: 29 },
 };
+const VALID_SHIPPING_IDS = Object.keys(SHIPPING_METHODS);
 const DISCOUNT_CODES = {
   ELLUNE10: { type: "percent", value: 10 },
   WELCOME50: { type: "fixed", value: 50 },
@@ -186,12 +188,14 @@ function fillFormsFromDraft(draft) {
   deliveryForm.city.value = draft.city ?? "";
   deliveryForm.country.value = draft.country ?? "Sweden";
 
-  if (draft.shippingMethodId) {
-    shippingMethodId = draft.shippingMethodId;
+  if (VALID_SHIPPING_IDS.includes(draft.shippingMethodId)) {
     const radio = deliveryForm.querySelector(
       `input[name="shippingMethodId"][value="${draft.shippingMethodId}"]`
     );
-    if (radio) radio.checked = true;
+    if (radio) {
+      radio.checked = true;
+      shippingMethodId = draft.shippingMethodId;
+    }
   }
 
   if (draft.discountCode) {
@@ -282,50 +286,75 @@ async function loadCartLines() {
   }
 
   summaryLoading.hidden = false;
+  setStatus("");
   cartLines = [];
 
-  for (const item of cart) {
-    const product = await getProductById(item.id);
-    if (!product) continue;
+  try {
+    for (const item of cart) {
+      let product = null;
+      try {
+        product = await getProductById(item.id);
+      } catch (error) {
+        // INFO: ett misslyckat produktanrop ska inte stoppa hela kassan
+        console.error(error);
+      }
 
-    const quantity = item.quantity;
-    const price = Number(product.price) || 0;
-    cartLines.push({
-      id: product.id,
-      title: product.title ?? "Product",
-      thumbnail: product.thumbnail ?? "",
-      price,
-      quantity,
-      lineTotal: price * quantity,
-    });
-  }
+      // INFO: samma som cart.js – ta bort produkter som inte går att visa
+      if (!product) {
+        removeFromCart(item.id);
+        continue;
+      }
 
-  if (cartLines.length === 0) {
-    window.location.href = "cart.html";
+      const quantity = item.quantity;
+      const price = Number(product.price) || 0;
+      cartLines.push({
+        id: product.id,
+        title: product.title ?? "Product",
+        thumbnail: product.thumbnail ?? "",
+        price,
+        quantity,
+        lineTotal: price * quantity,
+      });
+    }
+
+    updateCartBadge();
+
+    if (cartLines.length === 0) {
+      window.location.href = "cart.html";
+      return false;
+    }
+
+    subtotal = cartLines.reduce((sum, line) => sum + line.lineTotal, 0);
+
+    // INFO: räkna om rabatt om delsumman ändrats (t.ex. varukorgen ändrades i annan flik)
+    if (discountCode) {
+      const amount = getDiscountAmount(discountCode, subtotal);
+      discountAmount = amount ?? 0;
+      if (amount === null) {
+        discountCode = "";
+        discountAmount = 0;
+        discountInput.value = "";
+      }
+    }
+
+    summaryLoading.hidden = true;
+    renderSummary();
+    return true;
+  } catch (error) {
+    console.error(error);
+    summaryLoading.hidden = true;
+    setStatus("Could not load your cart. Please go back and try again.", true);
     return false;
   }
-
-  subtotal = cartLines.reduce((sum, line) => sum + line.lineTotal, 0);
-
-  // INFO: räkna om rabatt om delsumman ändrats (t.ex. varukorgen ändrades i annan flik)
-  if (discountCode) {
-    const amount = getDiscountAmount(discountCode, subtotal);
-    discountAmount = amount ?? 0;
-    if (amount === null) {
-      discountCode = "";
-      discountAmount = 0;
-      discountInput.value = "";
-    }
-  }
-
-  summaryLoading.hidden = true;
-  renderSummary();
-  return true;
 }
 
 // ---- Build order snapshot ----
 function buildOrder() {
   const method = SHIPPING_METHODS[shippingMethodId];
+  if (!method) {
+    throw new Error("Invalid shipping method");
+  }
+
   const shippingPrice = getShippingPrice() ?? 0;
 
   return {
@@ -393,7 +422,15 @@ function getContactData() {
   };
 }
 
+function getSelectedShippingMethodId() {
+  const selected = deliveryForm.querySelector('input[name="shippingMethodId"]:checked');
+  return selected?.value ?? "";
+}
+
 function getDeliveryData() {
+  // INFO: läs alltid från DOM så draft-restore och manuellt val håller samma värde
+  shippingMethodId = getSelectedShippingMethodId();
+
   return {
     street: deliveryForm.street.value,
     postalCode: deliveryForm.postalCode.value,
@@ -486,12 +523,19 @@ paymentForm.addEventListener("submit", async (event) => {
     }
 
     // INFO: spara ordern innan varukorgen töms
-    const order = buildOrder();
-    saveOrder(order);
-    clearCart();
-    clearCheckoutDraft();
-    updateCartBadge();
-    window.location.href = `confirmation.html?id=${encodeURIComponent(order.id)}`;
+    try {
+      const order = buildOrder();
+      saveOrder(order);
+      clearCart();
+      clearCheckoutDraft();
+      updateCartBadge();
+      window.location.href = `confirmation.html?id=${encodeURIComponent(order.id)}`;
+    } catch (error) {
+      console.error(error);
+      paymentError.hidden = false;
+      paymentError.textContent =
+        "Could not complete the order. Check your delivery option and try again.";
+    }
   } finally {
     // INFO: om vi fortfarande är kvar på sidan (fail) lås upp knappen igen
     if (document.body.contains(placeOrderBtn)) {

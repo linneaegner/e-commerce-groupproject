@@ -47,14 +47,32 @@ function renderOrder(order) {
   order.items.forEach((item) => {
     const li = document.createElement("li");
     li.className = "summary-item";
-    li.innerHTML = `
-      <img src="${item.thumbnail ?? ""}" alt="" width="56" height="56" class="summary-item-image">
-      <div class="summary-item-info">
-        <p class="summary-item-title">${item.title}</p>
-        <p class="summary-item-meta">Qty ${item.quantity} · ${formatMoney(item.price)}</p>
-      </div>
-      <p class="summary-item-total">${formatMoney(item.lineTotal)}</p>
-    `;
+
+    const image = document.createElement("img");
+    image.className = "summary-item-image";
+    image.src = item.thumbnail ?? "";
+    image.alt = "";
+    image.width = 56;
+    image.height = 56;
+
+    const info = document.createElement("div");
+    info.className = "summary-item-info";
+
+    const title = document.createElement("p");
+    title.className = "summary-item-title";
+    title.textContent = item.title ?? "Product";
+
+    const meta = document.createElement("p");
+    meta.className = "summary-item-meta";
+    meta.textContent = `Qty ${item.quantity} · ${formatMoney(item.price)}`;
+
+    info.append(title, meta);
+
+    const lineTotal = document.createElement("p");
+    lineTotal.className = "summary-item-total";
+    lineTotal.textContent = formatMoney(item.lineTotal);
+
+    li.append(image, info, lineTotal);
     itemsEl.appendChild(li);
   });
 
@@ -64,12 +82,16 @@ function renderOrder(order) {
       : formatMoney(order.shippingMethod.price);
   shippingMethodEl.textContent = `${order.shippingMethod.label} · ${shipPrice}`;
 
+  // INFO: textContent + <br> i stället för innerHTML – undvik XSS från formulärdata
   const address = order.shippingAddress;
-  addressEl.innerHTML = `
-    ${address.street}<br>
-    ${address.postalCode} ${address.city}<br>
-    ${address.country}
-  `;
+  addressEl.replaceChildren();
+  addressEl.append(
+    document.createTextNode(address.street ?? ""),
+    document.createElement("br"),
+    document.createTextNode(`${address.postalCode ?? ""} ${address.city ?? ""}`),
+    document.createElement("br"),
+    document.createTextNode(address.country ?? "")
+  );
 
   const contact = order.contact;
   contactEl.textContent = `${contact.firstName} ${contact.lastName} · ${contact.email} · ${contact.phone}`;

@@ -15,9 +15,6 @@ const cartEmpty = document.querySelector("#cart-empty");
 const cartStatus = document.querySelector("#cart-status");
 const checkoutButton = document.querySelector("#checkout-button");
 
-const cart = getCart();
-cartEmpty.hidden = cart.length > 0;
-
 backLink.addEventListener("click", (e) => {
   if (history.length > 1) {
     e.preventDefault();
@@ -26,6 +23,10 @@ backLink.addEventListener("click", (e) => {
 });
 
 async function showCart() {
+  // INFO: läs alltid färsk cart från localStorage (inte en snapshot från sidladdning)
+  const cart = getCart();
+  cartEmpty.hidden = cart.length > 0;
+
   cartStatus.textContent = "Loading cart...";
   cartStatus.hidden = false;
   checkoutButton.disabled = true;
