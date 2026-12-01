@@ -202,6 +202,7 @@ export function resolveProductFromStorage(id) {
 }
 
 // ---- Checkout draft (sessionStorage) ----
+// INFO: utkast i sessionStorage (försvinner när fliken stängs). Kort/CVC sparas aldrig.
 
 export function getCheckoutDraft() {
   const text = sessionStorage.getItem(CHECKOUT_DRAFT_KEY);
@@ -210,7 +211,22 @@ export function getCheckoutDraft() {
 }
 
 export function saveCheckoutDraft(draft) {
-  sessionStorage.setItem(CHECKOUT_DRAFT_KEY, JSON.stringify(draft));
+  // INFO: spara bara formulärfält – inte kortuppgifter
+  const safeDraft = {
+    step: draft.step,
+    email: draft.email ?? "",
+    firstName: draft.firstName ?? "",
+    lastName: draft.lastName ?? "",
+    phone: draft.phone ?? "",
+    street: draft.street ?? "",
+    postalCode: draft.postalCode ?? "",
+    city: draft.city ?? "",
+    country: draft.country ?? "",
+    shippingMethodId: draft.shippingMethodId ?? "",
+    discountCode: draft.discountCode ?? "",
+    discountAmount: draft.discountAmount ?? 0,
+  };
+  sessionStorage.setItem(CHECKOUT_DRAFT_KEY, JSON.stringify(safeDraft));
 }
 
 export function clearCheckoutDraft() {
@@ -227,14 +243,9 @@ export function getOrderById(id) {
   return getOrders().find((order) => order.id === id) ?? null;
 }
 
-// INFO: skapar unikt ordernummer, t.ex. ELL-20261126-A3F9
+// INFO: enkelt unikt id för demoköp (samma idé som lokala produkt-id)
 export function createOrderId() {
-  const date = new Date();
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  const d = String(date.getDate()).padStart(2, "0");
-  const random = Math.random().toString(36).slice(2, 6).toUpperCase();
-  return `ELL-${y}${m}${d}-${random}`;
+  return `ELL-${Date.now()}`;
 }
 
 export function saveOrder(order) {

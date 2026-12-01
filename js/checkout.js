@@ -209,21 +209,50 @@ function fillFormsFromDraft(draft) {
   }
 }
 
+// INFO: tillåt bara http(s) eller relativa bild-URL:er (blockera javascript:/data:)
+function getSafeImageUrl(url) {
+  const text = String(url ?? "").trim();
+  if (!text) return "";
+  if (text.startsWith("https://") || text.startsWith("http://") || text.startsWith("/")) {
+    return text;
+  }
+  return "";
+}
+
 // ---- Summary UI ----
 function renderSummary() {
   summaryItems.innerHTML = "";
 
   cartLines.forEach((line) => {
+    // INFO: bygg DOM med textContent – undvik XSS via produktnamn/thumbnail (innerHTML)
     const li = document.createElement("li");
     li.className = "summary-item";
-    li.innerHTML = `
-      <img src="${line.thumbnail ?? ""}" alt="" width="56" height="56" class="summary-item-image">
-      <div class="summary-item-info">
-        <p class="summary-item-title">${line.title}</p>
-        <p class="summary-item-meta">Qty ${line.quantity} · ${formatMoney(line.price)}</p>
-      </div>
-      <p class="summary-item-total">${formatMoney(line.lineTotal)}</p>
-    `;
+
+    const image = document.createElement("img");
+    image.className = "summary-item-image";
+    image.src = getSafeImageUrl(line.thumbnail);
+    image.alt = "";
+    image.width = 56;
+    image.height = 56;
+
+    const info = document.createElement("div");
+    info.className = "summary-item-info";
+
+    const title = document.createElement("p");
+    title.className = "summary-item-title";
+    title.textContent = line.title ?? "Product";
+
+    const meta = document.createElement("p");
+    meta.className = "summary-item-meta";
+    meta.textContent = `Qty ${line.quantity} · ${formatMoney(line.price)}`;
+
+    info.append(title, meta);
+
+    const lineTotal = document.createElement("p");
+    lineTotal.className = "summary-item-total";
+    lineTotal.textContent = formatMoney(line.lineTotal);
+
+    li.append(image, info, lineTotal);
     summaryItems.appendChild(li);
   });
 

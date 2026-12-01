@@ -182,23 +182,24 @@
                     <form id="payment-form" class="checkout-form" novalidate>
                         <div class="form-field">
                             <label for="cardName">Name on card</label>
-                            <input type="text" id="cardName" name="cardName" autocomplete="cc-name" aria-describedby="cardName-error">
+                            <input type="text" id="cardName" name="cardName" autocomplete="off" aria-describedby="cardName-error">
                             <p id="cardName-error" class="field-error" hidden></p>
                         </div>
                         <div class="form-field">
                             <label for="cardNumber">Card number</label>
-                            <input type="text" id="cardNumber" name="cardNumber" inputmode="numeric" autocomplete="cc-number" placeholder="4242 4242 4242 4242" aria-describedby="cardNumber-error">
+                            <!-- INFO: autocomplete=off – demokort ska inte sparas i webbläsarens autofill -->
+                            <input type="text" id="cardNumber" name="cardNumber" inputmode="numeric" autocomplete="off" placeholder="4242 4242 4242 4242" aria-describedby="cardNumber-error">
                             <p id="cardNumber-error" class="field-error" hidden></p>
                         </div>
                         <div class="form-row">
                             <div class="form-field">
                                 <label for="cardExpiry">Expiry (MM/YY)</label>
-                                <input type="text" id="cardExpiry" name="cardExpiry" autocomplete="cc-exp" placeholder="12/28" aria-describedby="cardExpiry-error">
+                                <input type="text" id="cardExpiry" name="cardExpiry" autocomplete="off" placeholder="12/28" aria-describedby="cardExpiry-error">
                                 <p id="cardExpiry-error" class="field-error" hidden></p>
                             </div>
                             <div class="form-field">
                                 <label for="cardCvc">CVC</label>
-                                <input type="text" id="cardCvc" name="cardCvc" inputmode="numeric" autocomplete="cc-csc" placeholder="123" aria-describedby="cardCvc-error">
+                                <input type="password" id="cardCvc" name="cardCvc" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="123" aria-describedby="cardCvc-error">
                                 <p id="cardCvc-error" class="field-error" hidden></p>
                             </div>
                         </div>

@@ -50,7 +50,12 @@ function renderOrder(order) {
 
     const image = document.createElement("img");
     image.className = "summary-item-image";
-    image.src = item.thumbnail ?? "";
+    // INFO: samma URL-regel som i checkout – blockera javascript:/data:
+    const thumb = String(item.thumbnail ?? "").trim();
+    image.src =
+      thumb.startsWith("https://") || thumb.startsWith("http://") || thumb.startsWith("/")
+        ? thumb
+        : "";
     image.alt = "";
     image.width = 56;
     image.height = 56;
