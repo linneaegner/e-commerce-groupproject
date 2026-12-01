@@ -209,10 +209,16 @@ function setCatalogStatus(message, isError = false) {
   catalogStatus.classList.toggle("status-message--error", isError);
 }
 
-function setLoadMoreLoading(loading) {
+function setLoadMoreLoading(loading, quiet = false) {
   isLoading = loading;
   loadMoreBtn.disabled = loading;
-  loadMoreBtn.textContent = loading ? "Loading..." : "Load more";
+  if (!quiet) {
+    loadMoreBtn.textContent = loading ? "Loading..." : "Load more";
+  }
+}
+
+function gridHasProducts() {
+  return Boolean(productsGrid.querySelector(".product-card"));
 }
 
 function updateLoadMoreVisibility() {
@@ -402,10 +408,17 @@ async function loadMoreProducts() {
 
   const currentRequestId = requestId;
   const isFirstPage = shownIds.length === 0 && productBuffer.length === 0;
+  // INFO: filter/sortering ska inte tömma listan. Korten byts ut när svaret finns.
+  const replacingList = shownIds.length === 0;
+  const keepCurrentCards = replacingList && gridHasProducts();
 
-  setLoadMoreLoading(true);
-  if (isFirstPage) {
+  setLoadMoreLoading(true, keepCurrentCards);
+  if (replacingList && !keepCurrentCards) {
     setCatalogStatus("Loading products...");
+  }
+  if (keepCurrentCards) {
+    productsGrid.classList.add("is-refreshing");
+    productsGrid.setAttribute("aria-busy", "true");
   }
 
   try {
@@ -434,7 +447,8 @@ async function loadMoreProducts() {
 
     const page = takeFromBuffer(PAGE_SIZE);
 
-    if (isFirstPage) {
+    if (replacingList) {
+      productsGrid.classList.remove("is-refreshing");
       setCatalogStatus("");
       productsGrid.innerHTML = "";
     }
@@ -456,7 +470,8 @@ async function loadMoreProducts() {
       return;
     }
 
-    if (isFirstPage) {
+    if (replacingList) {
+      productsGrid.classList.remove("is-refreshing");
       productsGrid.innerHTML = "";
       setCatalogStatus("Could not load products. Please try again later.", true);
       loadMoreBtn.hidden = true;
@@ -467,6 +482,8 @@ async function loadMoreProducts() {
   } finally {
     // INFO: uppdatera bara laddningsstatus om detta fortfarande är aktuellt anrop
     if (currentRequestId === requestId) {
+      productsGrid.classList.remove("is-refreshing");
+      productsGrid.removeAttribute("aria-busy");
       setLoadMoreLoading(false);
     }
   }
@@ -505,10 +522,14 @@ function resetCatalog() {
   usingLocalSearch = false;
   isLoading = false;
 
-  productsGrid.innerHTML = "";
+  // INFO: behåll visade kort vid filter/sort så sidan inte blinkar tom
+  if (!gridHasProducts()) {
+    productsGrid.innerHTML = "";
+    loadMoreBtn.hidden = true;
+  }
+
   setCatalogStatus("");
-  loadMoreBtn.hidden = true;
-  loadMoreBtn.disabled = false;
+  loadMoreBtn.disabled = true;
   loadMoreBtn.textContent = "Load more";
 
   updateHeadingAndBreadcrumb();

@@ -666,6 +666,12 @@ main {
     padding-bottom: var(--space-md);
 }
 
+.products-grid.is-refreshing {
+    opacity: 0.72;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+}
+
 .product-card {
     display: flex;
     flex-direction: column;
