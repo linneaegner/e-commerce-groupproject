@@ -6,7 +6,7 @@ This repository is a further development of a school group project.
 
 In the group project I built the API and storage layer, the product catalog with filtering and sorting, and the product detail page, including create, update and delete.
 
-In this version I reworked every page. The largest changes are the navigation (search, with separate mobile and desktop layouts), the home page, checkout and the CSS. I decided what to change, wrote a plan for the behavior, and used an agent in Grok Build to implement it. I then reviewed the code against that plan. Accessibility was tested with keyboard access through the flow, visible focus, and manual checks in WAVE.
+In this version I reworked every page. The largest changes are the navigation (search, with separate mobile and desktop layouts), the home page and checkout. I decided what to change, wrote a plan for the behavior, and used an agent in Grok Build to implement it. I then reviewed the code against that plan. Accessibility was tested with keyboard access through the flow, visible focus, and manual checks in WAVE.
 
 **This version:** [linneaegner.github.io/e-commerce-groupproject](https://linneaegner.github.io/e-commerce-groupproject/)
 
