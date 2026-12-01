@@ -43,7 +43,15 @@ const filterDialog = document.getElementById("filter-modal");
 const activeFilterCount = document.getElementById("active-filter-count");
 const filterCategoryList = document.getElementById("filter-category-list");
 
-const sortSelect = document.getElementById("products-sort-select");
+const sortControl = document.querySelector(".sort-control");
+const sortButton = document.getElementById("products-sort-button");
+const sortLabel = document.getElementById("products-sort-label");
+const sortMenu = document.getElementById("products-sort-list");
+const SORT_OPTIONS = [
+  { value: "default", label: "Default" },
+  { value: "price-asc", label: "Price: low to high" },
+  { value: "price-desc", label: "Price: high to low" },
+];
 
 const openAddProductBtn = document.getElementById("open-add-product-btn");
 const closeAddProductBtn = document.getElementById("close-add-product-btn");
@@ -87,10 +95,66 @@ function readStateFromUrl() {
   searchQuery = query;
   activeCategory = isThemeCategory(categoryParam) ? categoryParam : "";
   activeSort = ["price-asc", "price-desc"].includes(sort) ? sort : "default";
+  syncSortControl();
+}
 
-  if (sortSelect) {
-    sortSelect.value = activeSort;
-  }
+function sortLabelFor(value) {
+  return SORT_OPTIONS.find((option) => option.value === value)?.label ?? "Default";
+}
+
+function syncSortControl() {
+  if (!sortLabel || !sortMenu) return;
+
+  sortLabel.textContent = sortLabelFor(activeSort);
+  sortMenu.querySelectorAll("[role='option']").forEach((option) => {
+    option.setAttribute("aria-selected", option.dataset.value === activeSort ? "true" : "false");
+  });
+}
+
+function isSortMenuOpen() {
+  return sortButton?.getAttribute("aria-expanded") === "true";
+}
+
+function openSortMenu() {
+  if (!sortButton || !sortMenu) return;
+
+  sortMenu.hidden = false;
+  sortButton.setAttribute("aria-expanded", "true");
+  const selected =
+    sortMenu.querySelector("[aria-selected='true']") ?? sortMenu.querySelector("[role='option']");
+  selected?.focus();
+}
+
+function closeSortMenu(restoreFocus = false) {
+  if (!sortButton || !sortMenu || !isSortMenuOpen()) return;
+
+  sortMenu.hidden = true;
+  sortButton.setAttribute("aria-expanded", "false");
+  if (restoreFocus) sortButton.focus();
+}
+
+function chooseSort(value) {
+  if (!SORT_OPTIONS.some((option) => option.value === value)) return;
+
+  const changed = value !== activeSort;
+  activeSort = value;
+  syncSortControl();
+  closeSortMenu(true);
+  if (!changed) return;
+
+  updateUrl();
+  resetCatalog();
+}
+
+function moveSortFocus(direction) {
+  const options = [...sortMenu.querySelectorAll("[role='option']")];
+  if (options.length === 0) return;
+
+  const index = options.indexOf(document.activeElement);
+  const nextIndex = index === -1
+    ? (direction > 0 ? 0 : options.length - 1)
+    : (index + direction + options.length) % options.length;
+  options[nextIndex].focus();
 }
 
 function updateUrl() {
@@ -487,10 +551,56 @@ applyFilterBtn.addEventListener("click", () => {
   resetCatalog();
 });
 
-sortSelect.addEventListener("change", () => {
-  activeSort = sortSelect.value;
-  updateUrl();
-  resetCatalog();
+sortButton.addEventListener("click", () => {
+  if (isSortMenuOpen()) {
+    closeSortMenu();
+  } else {
+    openSortMenu();
+  }
+});
+
+sortButton.addEventListener("keydown", (event) => {
+  if (event.key === "ArrowDown" || event.key === "ArrowUp" || event.key === "Enter" || event.key === " ") {
+    event.preventDefault();
+    if (!isSortMenuOpen()) openSortMenu();
+    else if (event.key === "ArrowUp") moveSortFocus(-1);
+    else moveSortFocus(1);
+  }
+});
+
+sortMenu.addEventListener("click", (event) => {
+  const option = event.target.closest("[role='option']");
+  if (!option) return;
+  chooseSort(option.dataset.value);
+});
+
+sortMenu.addEventListener("keydown", (event) => {
+  const option = event.target.closest("[role='option']");
+  if (!option) return;
+
+  if (event.key === "ArrowDown") {
+    event.preventDefault();
+    moveSortFocus(1);
+  } else if (event.key === "ArrowUp") {
+    event.preventDefault();
+    moveSortFocus(-1);
+  } else if (event.key === "Home") {
+    event.preventDefault();
+    sortMenu.querySelector("[role='option']")?.focus();
+  } else if (event.key === "End") {
+    event.preventDefault();
+    const options = sortMenu.querySelectorAll("[role='option']");
+    options[options.length - 1]?.focus();
+  } else if (event.key === "Enter" || event.key === " ") {
+    event.preventDefault();
+    chooseSort(option.dataset.value);
+  } else if (event.key === "Escape" || event.key === "Tab") {
+    closeSortMenu(event.key === "Escape");
+  }
+});
+
+document.addEventListener("click", (event) => {
+  if (!sortControl?.contains(event.target)) closeSortMenu();
 });
 
 window.addEventListener("popstate", () => {
