@@ -72,11 +72,17 @@
                 Filter<span id="active-filter-count"></span>
             </button>
 
-            <select id="products-sort-select" name="products-sort" aria-label="Sort products">
-                <option value="default">Default</option>
-                <option value="price-asc">Price: low to high</option>
-                <option value="price-desc">Price: high to low</option>
-            </select>
+            <div class="sort-control">
+                <button type="button" id="products-sort-button" class="sort-button" aria-haspopup="listbox" aria-expanded="false" aria-controls="products-sort-list">
+                    <span id="products-sort-label">Default</span>
+                    <span class="sort-chevron" aria-hidden="true"></span>
+                </button>
+                <ul id="products-sort-list" class="sort-menu" role="listbox" aria-label="Sort products" hidden>
+                    <li role="option" tabindex="-1" data-value="default" aria-selected="true">Default</li>
+                    <li role="option" tabindex="-1" data-value="price-asc" aria-selected="false">Price: low to high</li>
+                    <li role="option" tabindex="-1" data-value="price-desc" aria-selected="false">Price: high to low</li>
+                </ul>
+            </div>
         </div>
 
         <dialog id="filter-modal" class="filter-modal" aria-label="Filter products">
