@@ -10,6 +10,10 @@ const FAVORITES_KEY = "favorites";
 const PRODUCT_CACHE_KEY = "productCache";
 const LOCAL_PRODUCTS_KEY = "localProducts";
 const DELETED_IDS_KEY = "deletedProductIds";
+const ORDERS_KEY = "orders";
+// INFO: checkout-utkast ligger i sessionStorage (försvinner när fliken stängs).
+// Kortnummer/CVC sparas aldrig – varken här eller i localStorage.
+const CHECKOUT_DRAFT_KEY = "checkoutDraft";
 
 // ---- Cart ----
 
@@ -195,4 +199,57 @@ export function resolveProductFromStorage(id) {
   }
 
   return getLocalProduct(numericId);
+}
+
+// ---- Checkout draft (sessionStorage) ----
+// INFO: utkast i sessionStorage (försvinner när fliken stängs). Kort/CVC sparas aldrig.
+
+export function getCheckoutDraft() {
+  const text = sessionStorage.getItem(CHECKOUT_DRAFT_KEY);
+  if (!text) return null;
+  return JSON.parse(text);
+}
+
+export function saveCheckoutDraft(draft) {
+  // INFO: spara bara formulärfält – inte kortuppgifter
+  const safeDraft = {
+    step: draft.step,
+    email: draft.email ?? "",
+    firstName: draft.firstName ?? "",
+    lastName: draft.lastName ?? "",
+    phone: draft.phone ?? "",
+    street: draft.street ?? "",
+    postalCode: draft.postalCode ?? "",
+    city: draft.city ?? "",
+    country: draft.country ?? "",
+    shippingMethodId: draft.shippingMethodId ?? "",
+    discountCode: draft.discountCode ?? "",
+    discountAmount: draft.discountAmount ?? 0,
+  };
+  sessionStorage.setItem(CHECKOUT_DRAFT_KEY, JSON.stringify(safeDraft));
+}
+
+export function clearCheckoutDraft() {
+  sessionStorage.removeItem(CHECKOUT_DRAFT_KEY);
+}
+
+// ---- Orders (localStorage snapshots) ----
+
+export function getOrders() {
+  return JSON.parse(localStorage.getItem(ORDERS_KEY)) ?? [];
+}
+
+export function getOrderById(id) {
+  return getOrders().find((order) => order.id === id) ?? null;
+}
+
+// INFO: enkelt unikt id för demoköp (samma idé som lokala produkt-id)
+export function createOrderId() {
+  return `ELL-${Date.now()}`;
+}
+
+export function saveOrder(order) {
+  const orders = getOrders();
+  orders.unshift(order);
+  localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
 }

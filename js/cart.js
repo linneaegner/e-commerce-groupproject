@@ -1,16 +1,11 @@
-// Varukorg: visa varor, ändra antal, totalsumma och simulerat köp.
+// Varukorg: visa varor, ändra antal, totalsumma och länk till checkout.
 
 import {
   getCart,
   setQuantityInCart,
   removeFromCart,
-  clearCart,
-  getLocalProduct,
-  isProductDeleted,
-  isLocalCreatedProduct,
-  applyLocalChanges,
 } from "./storage.js";
-import { fetchSingleProduct } from "./api.js";
+import { getProductById } from "./productData.js";
 import { updateCartBadge } from "./navigation.js";
 
 const cartItems = document.querySelector("#cart-items");
@@ -20,9 +15,6 @@ const cartEmpty = document.querySelector("#cart-empty");
 const cartStatus = document.querySelector("#cart-status");
 const checkoutButton = document.querySelector("#checkout-button");
 
-const cart = getCart();
-cartEmpty.hidden = cart.length > 0;
-
 backLink.addEventListener("click", (e) => {
   if (history.length > 1) {
     e.preventDefault();
@@ -30,31 +22,18 @@ backLink.addEventListener("click", (e) => {
   }
 });
 
-// INFO: lokal CRUD först – skapade produkter finns inte på DummyJSON
-async function loadCartProduct(id) {
-  if (isProductDeleted(id)) return null;
-
-  const localProduct = getLocalProduct(id);
-  if (localProduct && isLocalCreatedProduct(localProduct)) {
-    return localProduct;
-  }
-
-  try {
-    const fromApi = await fetchSingleProduct(id);
-    return applyLocalChanges([fromApi])[0] ?? null;
-  } catch (error) {
-    return localProduct;
-  }
-}
-
 async function showCart() {
+  // INFO: läs alltid färsk cart från localStorage (inte en snapshot från sidladdning)
+  const cart = getCart();
+  cartEmpty.hidden = cart.length > 0;
+
   cartStatus.textContent = "Loading cart...";
   cartStatus.hidden = false;
   checkoutButton.disabled = true;
 
   try {
     for (const item of cart) {
-      const product = await loadCartProduct(item.id);
+      const product = await getProductById(item.id);
 
       if (!product) {
         removeFromCart(item.id);
@@ -186,31 +165,12 @@ function updateTotalPrice() {
   cartTotal.textContent = total.toFixed(2) + " kr";
 }
 
+// INFO: köpet sker i checkout – här går vi bara vidare om varukorgen inte är tom
 checkoutButton.addEventListener("click", () => {
   if (getCart().length === 0) {
     return;
   }
-
-  clearCart();
-
-  const rows = cartItems.querySelectorAll("tr[data-id]");
-
-  for (const row of rows) {
-    row.remove();
-  }
-
-  updateTotalPrice();
-
-  cartEmpty.querySelector("td").textContent =
-    "Thank you for your order! Your purchase is complete";
-  cartEmpty.hidden = false;
-
-  checkoutButton.disabled = true;
-  updateCartBadge();
-
-  setTimeout(() => {
-    cartEmpty.querySelector("td").textContent = "Your cart is empty";
-  }, 4000);
+  window.location.href = "checkout.html";
 });
 
 showCart();

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="css/style.css">
+    <script type="module" src="js/checkout.js"></script>
+    <script type="module" src="js/navigation.js"></script>
+    <title>Checkout – ELLUNE</title>
+</head>
+
+<body>
+    <a href="#main" class="skip-link">Skip to content</a>
+
+    <header>
+        <nav class="navbar" aria-label="Primary">
+            <div class="nav-left">
+                <button type="button" class="menu-btn" id="open-menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="menu-modal">
+                    <img src="assets/icons/menu.svg" alt="" width="24" height="24">
+                </button>
+            </div>
+
+            <a href="index.html" class="logo" data-nav-page="index.html">ELLUNE</a>
+
+            <nav class="desktop-nav" id="desktop-nav" aria-label="Categories"></nav>
+
+            <div class="nav-right">
+                <button type="button" id="search-toggle-btn" class="icon-btn" aria-label="Search" aria-expanded="false" aria-controls="header-search">
+                    <img src="assets/icons/search.svg" alt="" width="20" height="20">
+                </button>
+                <a href="favorites.html" aria-label="Favorites" data-nav-page="favorites.html">
+                    <img src="assets/icons/heart.svg" alt="" width="20" height="20">
+                </a>
+                <a href="cart.html" class="cart-link" aria-label="Cart" data-nav-page="cart.html">
+                    <img src="assets/icons/shopping-bag.svg" alt="" width="20" height="20">
+                    <span id="cart-badge" class="cart-badge" hidden>0</span>
+                </a>
+            </div>
+        </nav>
+
+        <div id="header-search" class="header-search" hidden>
+            <form action="products.html" method="get" role="search" class="header-search-form">
+                <label for="header-search-input" class="visually-hidden">Search products</label>
+                <input type="search" id="header-search-input" name="q" placeholder="Search products..." required>
+                <button type="submit" class="header-search-submit">Search</button>
+            </form>
+        </div>
+
+        <dialog class="menu-modal" id="menu-modal" aria-label="Menu">
+            <button type="button" class="close-menu-btn" id="close-menu-btn" aria-label="Close menu">
+                <img src="assets/icons/close.svg" alt="" width="24" height="24">
+            </button>
+            <h2>Menu</h2>
+            <ul class="menu-list" id="menu-list"></ul>
+        </dialog>
+    </header>
+
+    <main id="main" class="checkout-page container">
+        <h1>Checkout</h1>
+        <p class="checkout-guest-note">Guest checkout – no account needed.</p>
+
+        <ol class="checkout-progress" aria-label="Checkout steps">
+            <li class="checkout-progress-step is-active" data-step="1" aria-current="step">
+                <span class="checkout-progress-number">1</span>
+                <span class="checkout-progress-label">Details</span>
+            </li>
+            <li class="checkout-progress-step" data-step="2">
+                <span class="checkout-progress-number">2</span>
+                <span class="checkout-progress-label">Delivery</span>
+            </li>
+            <li class="checkout-progress-step" data-step="3">
+                <span class="checkout-progress-number">3</span>
+                <span class="checkout-progress-label">Payment</span>
+            </li>
+        </ol>
+
+        <p id="checkout-status" class="status-message" role="status" hidden></p>
+
+        <div class="checkout-layout">
+            <div class="checkout-main">
+                <!-- Step 1: Contact -->
+                <section id="step-1" class="checkout-step" aria-labelledby="step-1-heading">
+                    <h2 id="step-1-heading" tabindex="-1">Contact information</h2>
+                    <form id="contact-form" class="checkout-form" novalidate>
+                        <div class="form-field">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" name="email" autocomplete="email" aria-describedby="email-error">
+                            <p id="email-error" class="field-error" hidden></p>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-field">
+                                <label for="firstName">First name</label>
+                                <input type="text" id="firstName" name="firstName" autocomplete="given-name" aria-describedby="firstName-error">
+                                <p id="firstName-error" class="field-error" hidden></p>
+                            </div>
+                            <div class="form-field">
+                                <label for="lastName">Last name</label>
+                                <input type="text" id="lastName" name="lastName" autocomplete="family-name" aria-describedby="lastName-error">
+                                <p id="lastName-error" class="field-error" hidden></p>
+                            </div>
+                        </div>
+                        <div class="form-field">
+                            <label for="phone">Phone</label>
+                            <input type="tel" id="phone" name="phone" autocomplete="tel" aria-describedby="phone-error">
+                            <p id="phone-error" class="field-error" hidden></p>
+                        </div>
+                        <div class="checkout-actions">
+                            <a href="cart.html" class="checkout-back-link">Back to cart</a>
+                            <button type="submit" class="checkout-continue-btn">Continue to delivery</button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- Step 2: Delivery -->
+                <section id="step-2" class="checkout-step" hidden aria-labelledby="step-2-heading">
+                    <h2 id="step-2-heading" tabindex="-1">Delivery</h2>
+                    <form id="delivery-form" class="checkout-form" novalidate>
+                        <div class="form-field">
+                            <label for="street">Street address</label>
+                            <input type="text" id="street" name="street" autocomplete="street-address" aria-describedby="street-error">
+                            <p id="street-error" class="field-error" hidden></p>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-field">
+                                <label for="postalCode">Postal code</label>
+                                <input type="text" id="postalCode" name="postalCode" autocomplete="postal-code" aria-describedby="postalCode-error">
+                                <p id="postalCode-error" class="field-error" hidden></p>
+                            </div>
+                            <div class="form-field">
+                                <label for="city">City</label>
+                                <input type="text" id="city" name="city" autocomplete="address-level2" aria-describedby="city-error">
+                                <p id="city-error" class="field-error" hidden></p>
+                            </div>
+                        </div>
+                        <div class="form-field">
+                            <label for="country">Country</label>
+                            <input type="text" id="country" name="country" autocomplete="country-name" value="Sweden" aria-describedby="country-error">
+                            <p id="country-error" class="field-error" hidden></p>
+                        </div>
+
+                        <fieldset class="shipping-options">
+                            <legend>Delivery options</legend>
+                            <p id="shippingMethodId-error" class="field-error" hidden></p>
+
+                            <label class="shipping-option">
+                                <input type="radio" name="shippingMethodId" value="standard">
+                                <span class="shipping-option-text">
+                                    <strong>Standard</strong>
+                                    <span>3–5 business days · 49 kr (free over 500 kr)</span>
+                                </span>
+                            </label>
+                            <label class="shipping-option">
+                                <input type="radio" name="shippingMethodId" value="express">
+                                <span class="shipping-option-text">
+                                    <strong>Express</strong>
+                                    <span>1–2 business days · 99 kr</span>
+                                </span>
+                            </label>
+                            <label class="shipping-option">
+                                <input type="radio" name="shippingMethodId" value="pickup">
+                                <span class="shipping-option-text">
+                                    <strong>Pickup point</strong>
+                                    <span>Collect nearby · 29 kr</span>
+                                </span>
+                            </label>
+                        </fieldset>
+
+                        <div class="checkout-actions">
+                            <button type="button" id="back-to-details-btn" class="checkout-back-btn">Back</button>
+                            <button type="submit" class="checkout-continue-btn">Continue to payment</button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- Step 3: Payment -->
+                <section id="step-3" class="checkout-step" hidden aria-labelledby="step-3-heading">
+                    <h2 id="step-3-heading" tabindex="-1">Payment</h2>
+                    <p class="demo-payment-banner" role="note">
+                        Demo payment – no real charge. Card details are never saved.
+                    </p>
+                    <form id="payment-form" class="checkout-form" novalidate>
+                        <div class="form-field">
+                            <label for="cardName">Name on card</label>
+                            <input type="text" id="cardName" name="cardName" autocomplete="off" aria-describedby="cardName-error">
+                            <p id="cardName-error" class="field-error" hidden></p>
+                        </div>
+                        <div class="form-field">
+                            <label for="cardNumber">Card number</label>
+                            <!-- INFO: autocomplete=off – demokort ska inte sparas i webbläsarens autofill -->
+                            <input type="text" id="cardNumber" name="cardNumber" inputmode="numeric" autocomplete="off" placeholder="4242 4242 4242 4242" aria-describedby="cardNumber-error">
+                            <p id="cardNumber-error" class="field-error" hidden></p>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-field">
+                                <label for="cardExpiry">Expiry (MM/YY)</label>
+                                <input type="text" id="cardExpiry" name="cardExpiry" autocomplete="off" placeholder="12/28" aria-describedby="cardExpiry-error">
+                                <p id="cardExpiry-error" class="field-error" hidden></p>
+                            </div>
+                            <div class="form-field">
+                                <label for="cardCvc">CVC</label>
+                                <input type="password" id="cardCvc" name="cardCvc" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="123" aria-describedby="cardCvc-error">
+                                <p id="cardCvc-error" class="field-error" hidden></p>
+                            </div>
+                        </div>
+
+                        <fieldset class="payment-outcome">
+                            <legend>Demo result</legend>
+                            <p id="paymentOutcome-error" class="field-error" hidden></p>
+                            <label class="shipping-option">
+                                <input type="radio" name="paymentOutcome" value="success" checked>
+                                <span class="shipping-option-text">
+                                    <strong>Successful payment</strong>
+                                    <span>Simulate a completed order</span>
+                                </span>
+                            </label>
+                            <label class="shipping-option">
+                                <input type="radio" name="paymentOutcome" value="fail">
+                                <span class="shipping-option-text">
+                                    <strong>Failed payment</strong>
+                                    <span>Keep cart and form so you can try again</span>
+                                </span>
+                            </label>
+                        </fieldset>
+
+                        <p id="payment-error" class="status-message status-message--error" role="alert" hidden></p>
+
+                        <div class="checkout-actions">
+                            <button type="button" id="back-to-delivery-btn" class="checkout-back-btn">Back</button>
+                            <button type="submit" id="place-order-btn" class="checkout-continue-btn">Place order</button>
+                        </div>
+                    </form>
+                </section>
+            </div>
+
+            <aside class="checkout-summary" aria-labelledby="summary-heading">
+                <h2 id="summary-heading">Order summary</h2>
+                <p id="summary-loading" class="status-message" role="status">Loading products...</p>
+                <ul id="summary-items" class="summary-items"></ul>
+
+                <div class="discount-box">
+                    <label for="discount-code" class="visually-hidden">Discount code</label>
+                    <div class="discount-row">
+                        <input type="text" id="discount-code" name="discountCode" placeholder="Discount code" autocomplete="off">
+                        <button type="button" id="apply-discount-btn" class="discount-apply-btn">Apply</button>
+                    </div>
+                    <p id="discount-message" class="field-error" hidden></p>
+                </div>
+
+                <dl class="summary-totals">
+                    <div>
+                        <dt>Subtotal</dt>
+                        <dd id="summary-subtotal">0.00 kr</dd>
+                    </div>
+                    <div>
+                        <dt>Discount</dt>
+                        <dd id="summary-discount">0.00 kr</dd>
+                    </div>
+                    <div>
+                        <dt>Shipping</dt>
+                        <dd id="summary-shipping">Calculated at delivery</dd>
+                    </div>
+                    <div class="summary-total-row">
+                        <dt>Total</dt>
+                        <dd id="summary-total">0.00 kr</dd>
+                    </div>
+                </dl>
+            </aside>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 ELLUNE</p>
+    </footer>
+</body>
+
+</html>
